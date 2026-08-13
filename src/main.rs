@@ -34,8 +34,21 @@ struct Args {
     matched_output: String,
 }
 
+fn is_valid_base58_prefix(prefix: &str) -> bool {
+    const VALID_CHARS: &str = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    prefix.chars().all(|c| VALID_CHARS.contains(c))
+}
+
 fn main() -> io::Result<()> {
     let args = Args::parse();
+
+    // 验证前缀是否仅包含有效的 Base58 字符
+    for prefix in &args.prefixes {
+        if !is_valid_base58_prefix(prefix) {
+            eprintln!("错误: 无效的前缀 \"{}\"。Solana 地址仅支持 Base58 字符集 (0, O, I, l 除外)。", prefix);
+            std::process::exit(1);
+        }
+    }
 
     // 设置线程数，默认使用所有可用线程
     let num_threads = if args.threads == 0 {
